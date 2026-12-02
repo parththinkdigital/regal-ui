@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { MasterPreloader, PreloaderDock } from "@/components/PreloaderSuite";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -396,19 +397,6 @@ const BRAND_DATA = {
   ivoryColor: "#F2EEE5",
 };
 
-const PRELOADER_MODES = {
-  1: {
-    id: 1,
-    name: "Sovereign Crest",
-    subtitle: "Crest Monogram Film & Title Immunity",
-  },
-  2: {
-    id: 2,
-    name: "Land Disciplines",
-    subtitle: "Land: Advisory, Approvals, Planning",
-  },
-};
-
 const CLINIC_CASES = [
   {
     id: "blocked-title",
@@ -639,602 +627,6 @@ const PROTOCOL_STEPS = [
     detail: "Optimize FAR and structure SPV conveyance ready for institutional capital deployment.",
   },
 ];
-
-// =========================================================================
-// PRELOADER 1: SOVEREIGN VIDEO MONOGRAM INTRO
-// =========================================================================
-function SovereignVideoPreloader({ logoTargetRef, onIntroEnd, onLanded, runId }) {
-  const logoRef = useRef(null);
-  const videoRef = useRef(null);
-  const finishedRef = useRef(false);
-
-  const [isDone, setIsDone] = useState(false);
-  const [isLanded, setIsLanded] = useState(false);
-  const [showLogo, setShowLogo] = useState(false);
-  const [showProgress, setShowProgress] = useState(false);
-  const [videoVisible, setVideoVisible] = useState(false);
-
-  const completeIntro = useCallback(() => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    onIntroEnd();
-    setIsDone(true);
-
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (reducedMotion) {
-      setIsLanded(true);
-      onLanded();
-      return;
-    }
-
-    requestAnimationFrame(() => {
-      const logoEl = logoRef.current;
-      const targetEl = logoTargetRef.current;
-
-      if (!logoEl || !targetEl) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const startRect = logoEl.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-
-      if (startRect.width <= 0 || targetRect.width <= 0) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const dx = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
-      const dy = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
-      const sx = targetRect.width / startRect.width;
-      const sy = targetRect.height / startRect.height;
-
-      const anim = logoEl.animate(
-        [
-          { transform: "translate(0, 0) scale(1, 1)", opacity: 1 },
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.98 },
-        ],
-        {
-          duration: 750,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-        }
-      );
-
-      anim.onfinish = () => {
-        setIsLanded(true);
-        onLanded();
-      };
-    });
-  }, [logoTargetRef, onIntroEnd, onLanded]);
-
-  useEffect(() => {
-    finishedRef.current = false;
-
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const immediateTimer = setTimeout(completeIntro, 0);
-      return () => clearTimeout(immediateTimer);
-    }
-
-    const progressTimer = setTimeout(() => setShowProgress(true), 120);
-    const logoTimer = setTimeout(() => setShowLogo(true), 220);
-    return () => {
-      clearTimeout(progressTimer);
-      clearTimeout(logoTimer);
-    };
-  }, [completeIntro, runId]);
-
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const video = videoRef.current;
-    let fallbackTimer;
-
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.setAttribute("muted", "");
-      video.setAttribute("playsinline", "");
-      video.setAttribute("webkit-playsinline", "");
-      video.currentTime = 0;
-      const promise = video.play();
-      if (promise !== undefined) {
-        promise
-          .then(() => setVideoVisible(true))
-          .catch(() => {
-            fallbackTimer = setTimeout(completeIntro, 1800);
-          });
-      }
-    }
-
-    const maxTimer = setTimeout(completeIntro, 4200);
-    return () => {
-      clearTimeout(maxTimer);
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-    };
-  }, [completeIntro, runId]);
-
-  return (
-    <div
-      className={`loader${isDone ? " is-done" : ""}${isLanded ? " is-landed" : ""}`}
-      aria-hidden={isDone}
-    >
-      <video
-        key={`vid-${runId}`}
-        ref={videoRef}
-        className={`loader-bg${videoVisible ? " is-visible" : ""}`}
-        muted
-        playsInline
-        poster="/video/opt/intro-poster.webp"
-        onPlaying={() => setVideoVisible(true)}
-        onEnded={completeIntro}
-        onError={completeIntro}
-      >
-        <source src="/video/opt/intro.mp4" type="video/mp4" />
-      </video>
-
-      <span className="loader-shade" />
-
-      {showProgress && !isDone && (
-        <div className="loader-progress" role="status" aria-label="Loading presentation">
-          <div className="loader-progress-track" aria-hidden="true">
-            <span className="loader-progress-fill" style={{ backgroundColor: BRAND_DATA.accentColor }} />
-          </div>
-          <p className="loader-progress-message">REGAL Group: Sovereign Land Clinic</p>
-        </div>
-      )}
-
-      {showLogo && (
-        <span ref={logoRef} className="loader-logo flex flex-col items-center text-center">
-          <span className="site-nav-title-text text-3xl sm:text-4xl text-[#F2EEE5] tracking-tight">
-            Regal Land Clinic
-          </span>
-          <span className="text-xs tracking-[0.2em] uppercase text-[#E1C58E] mt-2 font-medium">
-            Single Window for Sovereign Land
-          </span>
-        </span>
-      )}
-
-      {!isDone && (
-        <button
-          type="button"
-          onClick={completeIntro}
-          className="absolute bottom-6 right-6 z-50 min-h-[44px] flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#E1C58E]/50 bg-[#081310]/85 text-[#F2EEE5] text-xs font-semibold tracking-wider uppercase transition hover:border-[#B49A68] hover:text-[#E1C58E]"
-        >
-          <span>Skip Intro</span>
-          <IconArrowRight className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
-  );
-}
-
-// =========================================================================
-// PRELOADER 2: SNAPPY GSAP KINETIC LOCKUP (Land | Advisory -> Approvals -> Planning)
-// =========================================================================
-function CoreDisciplinesPreloader({ logoTargetRef, onIntroEnd, onLanded, runId }) {
-  const containerRef = useRef(null);
-  const landLockupRef = useRef(null);
-  const landRef = useRef(null);
-  const dividerRef = useRef(null);
-  const word0Ref = useRef(null);
-  const word1Ref = useRef(null);
-  const word2Ref = useRef(null);
-  const descRef = useRef(null);
-  const lineTrackerRef = useRef(null);
-  const brandRef = useRef(null);
-  const monogramStrokeRef = useRef(null);
-  const logoRef = useRef(null);
-  const progressFillRef = useRef(null);
-  const finishedRef = useRef(false);
-
-  const [step, setStep] = useState(0);
-  const [isDone, setIsDone] = useState(false);
-  const [isLanded, setIsLanded] = useState(false);
-
-  const completeIntro = useCallback(() => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    onIntroEnd();
-    setIsDone(true);
-
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (reducedMotion) {
-      setIsLanded(true);
-      onLanded();
-      return;
-    }
-
-    requestAnimationFrame(() => {
-      const logoEl = logoRef.current;
-      const targetEl = logoTargetRef.current;
-
-      if (!logoEl || !targetEl) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const startRect = logoEl.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-
-      if (startRect.width <= 0 || targetRect.width <= 0) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const dx = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
-      const dy = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
-      const sx = targetRect.width / startRect.width;
-      const sy = targetRect.height / startRect.height;
-
-      gsap.to(logoEl, {
-        x: dx,
-        y: dy,
-        scaleX: sx,
-        scaleY: sy,
-        opacity: 0.98,
-        duration: 0.65,
-        ease: "power4.inOut",
-        onComplete: () => {
-          setIsLanded(true);
-          onLanded();
-        },
-      });
-    });
-  }, [logoTargetRef, onIntroEnd, onLanded]);
-
-  useEffect(() => {
-    finishedRef.current = false;
-
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const immediateTimer = setTimeout(completeIntro, 0);
-      return () => clearTimeout(immediateTimer);
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.set([word0Ref.current, word1Ref.current, word2Ref.current], {
-        opacity: 0,
-        yPercent: 120,
-        rotateX: -35,
-        transformPerspective: 800,
-        display: "none",
-      });
-      gsap.set(brandRef.current, { opacity: 0, scale: 0.9, y: 18 });
-      if (monogramStrokeRef.current) {
-        const paths = monogramStrokeRef.current.querySelectorAll("path");
-        paths.forEach((p) => {
-          const len = typeof p.getTotalLength === "function" ? p.getTotalLength() : 420;
-          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len, fillOpacity: 0 });
-        });
-      }
-      gsap.set(landRef.current, { opacity: 0, y: 28, scale: 0.96 });
-      gsap.set(dividerRef.current, { opacity: 0, scaleY: 0, transformOrigin: "center bottom" });
-      gsap.set(descRef.current, { opacity: 0, y: 10 });
-      gsap.set(lineTrackerRef.current, { scaleX: 0, opacity: 0, transformOrigin: "left center" });
-      gsap.set(progressFillRef.current, { width: "0%" });
-
-      const tl = gsap.timeline({
-        onComplete: completeIntro,
-      });
-
-      tl.to(landRef.current, {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.4,
-        ease: "power4.out",
-      })
-        .to(
-          dividerRef.current,
-          {
-            opacity: 0.85,
-            scaleY: 1,
-            duration: 0.3,
-            ease: "expo.out",
-          },
-          "-=0.22"
-        )
-
-        // Stage 1: Advisory
-        .call(() => {
-          setStep(0);
-          if (word0Ref.current) word0Ref.current.style.display = "inline-block";
-        })
-        .to(
-          word0Ref.current,
-          {
-            opacity: 1,
-            yPercent: 0,
-            rotateX: 0,
-            duration: 0.42,
-            ease: "power4.out",
-          },
-          "+=0.02"
-        )
-        .to(descRef.current, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, "-=0.26")
-        .to(lineTrackerRef.current, { opacity: 1, scaleX: 1, duration: 0.36, ease: "power3.out" }, "-=0.3")
-        .to(progressFillRef.current, { width: "33%", duration: 0.5, ease: "power2.out" }, "-=0.34")
-        .to({}, { duration: 0.58 })
-        .to(word0Ref.current, {
-          opacity: 0,
-          yPercent: -120,
-          rotateX: 30,
-          duration: 0.24,
-          ease: "power3.in",
-          onComplete: () => {
-            if (word0Ref.current) word0Ref.current.style.display = "none";
-          },
-        })
-        .to(descRef.current, { opacity: 0, y: -6, duration: 0.16 }, "-=0.18")
-
-        // Stage 2: Approvals
-        .call(() => {
-          setStep(1);
-          if (word1Ref.current) word1Ref.current.style.display = "inline-block";
-        })
-        .to(word1Ref.current, {
-          opacity: 1,
-          yPercent: 0,
-          rotateX: 0,
-          duration: 0.42,
-          ease: "power4.out",
-        })
-        .to(descRef.current, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, "-=0.26")
-        .to(progressFillRef.current, { width: "66%", duration: 0.5, ease: "power2.out" }, "-=0.34")
-        .to({}, { duration: 0.58 })
-        .to(word1Ref.current, {
-          opacity: 0,
-          yPercent: -120,
-          rotateX: 30,
-          duration: 0.24,
-          ease: "power3.in",
-          onComplete: () => {
-            if (word1Ref.current) word1Ref.current.style.display = "none";
-          },
-        })
-        .to(descRef.current, { opacity: 0, y: -6, duration: 0.16 }, "-=0.18")
-
-        // Stage 3: Planning
-        .call(() => {
-          setStep(2);
-          if (word2Ref.current) word2Ref.current.style.display = "inline-block";
-        })
-        .to(word2Ref.current, {
-          opacity: 1,
-          yPercent: 0,
-          rotateX: 0,
-          duration: 0.42,
-          ease: "power4.out",
-        })
-        .to(descRef.current, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, "-=0.26")
-        .to(progressFillRef.current, { width: "95%", duration: 0.5, ease: "power2.out" }, "-=0.34")
-        .to({}, { duration: 0.6 })
-
-        // Climax: Brand Reveal
-        .to([landLockupRef.current, descRef.current, lineTrackerRef.current], {
-          opacity: 0,
-          y: -20,
-          scale: 0.96,
-          duration: 0.3,
-          ease: "power3.inOut",
-          onComplete: () => {
-            if (landLockupRef.current) landLockupRef.current.style.display = "none";
-          },
-        })
-        .call(() => setStep(3))
-        .to(
-          progressFillRef.current,
-          {
-            width: "100%",
-            backgroundColor: "#B49A68",
-            duration: 0.32,
-            ease: "power3.out",
-          },
-          "-=0.15"
-        )
-        .to(
-          brandRef.current,
-          {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            duration: 0.44,
-            ease: "back.out(1.6)",
-          },
-          "-=0.1"
-        )
-        .call(() => {
-          if (!monogramStrokeRef.current) return;
-          const paths = monogramStrokeRef.current.querySelectorAll("path");
-          gsap.to(paths, {
-            strokeDashoffset: 0,
-            fillOpacity: 1,
-            duration: 0.45,
-            stagger: 0.04,
-            ease: "power3.out",
-          });
-        })
-        .to({}, { duration: 0.8 });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [completeIntro, runId]);
-
-  const DISCIPLINES = [
-    {
-      desc: "30-Year Archival Title Verification",
-    },
-    {
-      desc: "CLU, Environmental NOCs & Sanctions",
-    },
-    {
-      desc: "Master-Planning, Zoning & FAR Yield",
-    },
-  ];
-
-  return (
-    <div
-      ref={containerRef}
-      className={`loader loader-clean${isDone ? " is-done" : ""}${isLanded ? " is-landed" : ""}`}
-      aria-hidden={isDone}
-    >
-      <div className="absolute inset-0 bg-[#081310] flex flex-col justify-between items-center p-6 sm:p-14 z-0 overflow-hidden font-sans">
-        {/* Top Header */}
-        <div className="w-full max-w-2xl flex items-center justify-between text-xs text-[#E1C58E] border-b border-white/15 pb-4 z-10 font-mono tabular-nums">
-          <span className="tracking-widest uppercase font-semibold text-[#F2EEE5]">
-            REGAL GROUP
-          </span>
-          <span className="text-xs text-[#C7D0C7] tracking-wider uppercase">
-            {step < 3 ? `Discipline 0${step + 1} of 03` : "Authority Established"}
-          </span>
-        </div>
-
-        {/* Center Stage: Fixed "Land" + Rotating Right Discipline -> Brand Reveal */}
-        <div className="relative my-auto flex flex-col items-center justify-center text-center max-w-4xl z-10 py-10 w-full min-h-[260px]">
-          <div ref={landLockupRef} className="flex flex-col items-center space-y-4 w-full">
-            <div className="flex items-center justify-center gap-3 sm:gap-6 md:gap-8 w-full flex-nowrap">
-              <span
-                ref={landRef}
-                className="font-serif text-4xl sm:text-7xl md:text-8xl text-[#F2EEE5] tracking-tight font-normal select-none leading-none flex-shrink-0"
-              >
-                Land
-              </span>
-              <span
-                ref={dividerRef}
-                aria-hidden="true"
-                className="inline-block w-[2px] h-9 sm:h-14 md:h-20 bg-[#B49A68] flex-shrink-0"
-              />
-              <div className="relative h-[42px] sm:h-[82px] md:h-[104px] w-[172px] sm:w-[320px] md:w-[400px] overflow-hidden text-left flex-shrink-0">
-                <span
-                  ref={word0Ref}
-                  className="absolute inset-0 font-serif text-4xl sm:text-7xl md:text-8xl text-[#E1C58E] tracking-tight font-normal leading-none whitespace-nowrap inline-block"
-                >
-                  Advisory
-                </span>
-                <span
-                  ref={word1Ref}
-                  className="absolute inset-0 font-serif text-4xl sm:text-7xl md:text-8xl text-[#E1C58E] tracking-tight font-normal leading-none whitespace-nowrap inline-block"
-                >
-                  Approvals
-                </span>
-                <span
-                  ref={word2Ref}
-                  className="absolute inset-0 font-serif text-4xl sm:text-7xl md:text-8xl text-[#E1C58E] tracking-tight font-normal leading-none whitespace-nowrap inline-block"
-                >
-                  Planning
-                </span>
-              </div>
-            </div>
-
-            <div
-              ref={lineTrackerRef}
-              className="w-48 sm:w-72 h-[1px] bg-[#B49A68]"
-            />
-
-            <div className="h-7 sm:h-8 w-full flex items-center justify-center overflow-hidden px-4">
-              <p
-                ref={descRef}
-                className="text-xs sm:text-base text-[#F2EEE5] tracking-wide whitespace-nowrap truncate max-w-full leading-none"
-              >
-                {DISCIPLINES[step < 3 ? step : 0].desc}
-              </p>
-            </div>
-          </div>
-
-          <div
-            ref={brandRef}
-            className="absolute flex flex-col items-center text-center pointer-events-none gap-4"
-          >
-            <RegalFacetedMonogram
-              className="w-14 h-14 sm:w-16 sm:h-16"
-              strokeRef={monogramStrokeRef}
-            />
-            <div ref={logoRef} className="flex flex-col items-center">
-              <span className="font-serif text-4xl sm:text-5xl md:text-6xl text-[#F2EEE5] tracking-tight">
-                Regal Land Clinic
-              </span>
-              <span className="text-xs tracking-[0.22em] uppercase text-[#E1C58E] mt-3 font-medium">
-                Land Advisory · Approvals · Planning
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Progress Bar */}
-        <div className="w-full max-w-xs flex flex-col items-center gap-3 z-10 text-xs">
-          <div className="w-full h-1 bg-white/15 rounded-full overflow-hidden">
-            <div
-              ref={progressFillRef}
-              className="h-full bg-[#B49A68]"
-            />
-          </div>
-          <span className="text-[#C7D0C7] uppercase tracking-widest text-[11px] font-mono">
-            {step < 3 ? "Single-Window Governance" : "Est. 1994"}
-          </span>
-        </div>
-      </div>
-
-      {!isDone && (
-        <button
-          type="button"
-          onClick={completeIntro}
-          className="absolute bottom-6 right-6 z-50 min-h-[44px] flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#E1C58E]/50 bg-[#081310]/85 text-[#F2EEE5] text-xs font-semibold tracking-wider uppercase transition hover:border-[#B49A68] hover:text-[#E1C58E]"
-        >
-          <span>Skip Intro</span>
-          <IconArrowRight className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
-  );
-}
-
-// =========================================================================
-// MASTER PRELOADER ROUTER (Defaults to Mode 2: Land Disciplines)
-// =========================================================================
-function MasterPreloader({ logoTargetRef, onIntroEnd, onLanded, mode = 2, runId = 0 }) {
-  if (mode === 1) {
-    return (
-      <SovereignVideoPreloader
-        key={`video-${runId}`}
-        logoTargetRef={logoTargetRef}
-        onIntroEnd={onIntroEnd}
-        onLanded={onLanded}
-        runId={runId}
-      />
-    );
-  }
-
-  return (
-    <CoreDisciplinesPreloader
-      key={`disciplines-${runId}`}
-      logoTargetRef={logoTargetRef}
-      onIntroEnd={onIntroEnd}
-      onLanded={onLanded}
-      runId={runId}
-    />
-  );
-}
 
 // =========================================================================
 // ARCHITECTURAL NAVIGATION (Single glass accent, mobile menu with Escape)
@@ -1597,9 +989,8 @@ export default function Idea2Page() {
   const [selectedMandateIdx, setSelectedMandateIdx] = useState(0);
   const [heldApprovals, setHeldApprovals] = useState({});
 
-  // Modal & Floating Docks State (Click/Tap + Hover accessible per R-03/R-32)
+  // Modal & Floating Dock State (Click/Tap + Hover accessible per R-03/R-32)
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
-  const [leftDockExpanded, setLeftDockExpanded] = useState(false);
   const [rightDockExpanded, setRightDockExpanded] = useState(false);
 
   // Refs for FLIP, GSAP & Modal Focus Return
@@ -1611,13 +1002,13 @@ export default function Idea2Page() {
   const modalCloseBtnRef = useRef(null);
   const lastFocusedRef = useRef(null);
 
-  // Read initial ?preloader=1|2 query param asynchronously
+  // Read initial ?preloader=1..4 query param asynchronously
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {
       if (typeof window === "undefined") return;
       const params = new URLSearchParams(window.location.search);
       const p = parseInt(params.get("preloader") || "", 10);
-      if (p === 1 || p === 2) {
+      if (p >= 1 && p <= 4) {
         setPreloaderMode(p);
       }
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1643,18 +1034,17 @@ export default function Idea2Page() {
     }
   }, [inquiryModalOpen]);
 
-  // Close Modal or Expanded Docks via Escape
+  // Close Modal or Expanded Dock via Escape
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
         if (inquiryModalOpen) setInquiryModalOpen(false);
-        if (leftDockExpanded) setLeftDockExpanded(false);
         if (rightDockExpanded) setRightDockExpanded(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inquiryModalOpen, leftDockExpanded, rightDockExpanded]);
+  }, [inquiryModalOpen, rightDockExpanded]);
 
   const handleSwitchHeroReel = (nextReel) => {
     if (nextReel === heroReel) return;
@@ -1688,7 +1078,6 @@ export default function Idea2Page() {
   const handleReplayPreloader = (mode) => {
     setPreloaderMode(mode);
     setNavVisible(false);
-    setLeftDockExpanded(false);
     setPreloaderRunId((prev) => prev + 1);
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -2485,105 +1874,13 @@ export default function Idea2Page() {
       </footer>
 
       {/* =====================================================================
-          FLOATING WIDGET 1 (BOTTOM-LEFT): PRELOADER MODE SWITCHER (1, 2)
-          Idle state: ONLY circular number bubbles (min 44x44px target).
-          Accessible on hover, focus, AND tap/click!
+          FLOATING WIDGET 1 (BOTTOM-LEFT): UNIFIED 4-PRELOADER DOCK
           ===================================================================== */}
-      <div
-        className="fixed bottom-5 left-5 z-40"
-        onMouseEnter={() => setLeftDockExpanded(true)}
-        onMouseLeave={() => setLeftDockExpanded(false)}
-      >
-        {!leftDockExpanded ? (
-          <div className="flex flex-col gap-2 p-1.5 rounded-full bg-[#0A1713]/95 border border-white/20 shadow-lg">
-            {[1, 2].map((m) => {
-              const isActive = preloaderMode === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    handleReplayPreloader(m);
-                  }}
-                  className={`w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold transition ${
-                    isActive
-                      ? "bg-[#B49A68] text-[#172C26]"
-                      : "bg-[#12241E] text-[#E1C58E] hover:bg-white/20 hover:text-white"
-                  }`}
-                  aria-label={`Replay Preloader ${m}: ${PRELOADER_MODES[m].name}`}
-                  title={PRELOADER_MODES[m].name}
-                >
-                  {m}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setLeftDockExpanded(true)}
-              aria-label="Expand preloader options"
-              aria-expanded={leftDockExpanded}
-              className="md:hidden w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold bg-[#081310] text-[#E1C58E] border border-white/15"
-            >
-              +
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3 p-4 rounded-2xl bg-[#0D1E19] border border-[#B49A68]/50 shadow-2xl min-w-[270px] max-w-xs">
-            <div className="flex items-center justify-between border-b border-white/15 pb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#E1C58E]">
-                Replay Preloader
-              </span>
-              <button
-                type="button"
-                onClick={() => setLeftDockExpanded(false)}
-                aria-label="Collapse preloader selector"
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#C7D0C7] hover:text-white hover:bg-white/10"
-              >
-                <IconClose className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              {[1, 2].map((m) => {
-                const cfg = PRELOADER_MODES[m];
-                const isActive = preloaderMode === m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => handleReplayPreloader(m)}
-                    className={`min-h-[44px] flex items-center gap-3 p-2.5 rounded-xl text-xs transition text-left ${
-                      isActive
-                        ? "bg-[#B49A68] text-[#172C26] font-bold"
-                        : "text-[#F2EEE5] hover:bg-white/10"
-                    }`}
-                  >
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold flex-shrink-0 ${
-                        isActive
-                          ? "bg-[#172C26] text-[#E1C58E]"
-                          : "bg-[#081310] text-[#E1C58E]"
-                      }`}
-                    >
-                      {m}
-                    </span>
-                    <div className="flex flex-col min-w-0">
-                      <span className="truncate font-semibold">{cfg.name}</span>
-                      <span
-                        className={`text-[11px] truncate ${
-                          isActive ? "text-[#172C26]" : "text-[#C7D0C7]"
-                        }`}
-                      >
-                        {cfg.subtitle}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
+      <PreloaderDock
+        preloaderMode={preloaderMode}
+        onSelectPreloader={handleReplayPreloader}
+        dockId="idea2"
+      />
 
       {/* =====================================================================
           FLOATING WIDGET 2 (BOTTOM-RIGHT): NAVIGATION DOCK (1, 2, UI, Home)

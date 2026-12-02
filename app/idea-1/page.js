@@ -4,26 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { motion, AnimatePresence } from "motion/react";
-
-// 2 Preloader Variations (Mode 1: Sovereign Crest Video, Mode 2: Core Disciplines Typography)
-const PRELOADER_MODES = {
-  1: {
-    id: 1,
-    name: "01 • Sovereign Crest",
-    shortLabel: "1",
-    subtitle: "Crest Monogram Film & Title Immunity",
-    video: "/video/opt/intro.mp4",
-    poster: "/video/opt/intro-poster.webp",
-    message: "REGAL Group • Initializing Sovereign Authority",
-  },
-  2: {
-    id: 2,
-    name: "02 • Land Disciplines",
-    shortLabel: "2",
-    subtitle: "Land — Advisory • Approvals • Planning",
-    message: "REGAL Group • Single Window Governance",
-  },
-};
+import { MasterPreloader, PreloaderDock } from "@/components/PreloaderSuite";
 
 // Strategic Brand Configuration (Direction 1: Sovereign Authority)
 const BRAND_DATA = {
@@ -317,642 +298,6 @@ function SiteNav({ visible, logoVisible, onChat, logoRef }) {
   );
 }
 
-// Preloader 1: Cinematic Monogram Intro Video
-function SovereignVideoPreloader({ logoTargetRef, onIntroEnd, onLanded, runId }) {
-  const logoRef = useRef(null);
-  const videoRef = useRef(null);
-  const finishedRef = useRef(false);
-
-  const [isDone, setIsDone] = useState(false);
-  const [isLanded, setIsLanded] = useState(false);
-  const [showLogo, setShowLogo] = useState(false);
-  const [showProgress, setShowProgress] = useState(false);
-  const [videoVisible, setVideoVisible] = useState(false);
-
-  useEffect(() => {
-    finishedRef.current = false;
-
-    const progressTimer = setTimeout(() => setShowProgress(true), 150);
-    const logoTimer = setTimeout(() => setShowLogo(true), 250);
-    return () => {
-      clearTimeout(progressTimer);
-      clearTimeout(logoTimer);
-    };
-  }, [runId]);
-
-  const completeIntro = useCallback(() => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    onIntroEnd();
-    setIsDone(true);
-
-    requestAnimationFrame(() => {
-      const logoEl = logoRef.current;
-      const targetEl = logoTargetRef.current;
-
-      if (!logoEl || !targetEl) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const startRect = logoEl.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-
-      if (startRect.width <= 0 || targetRect.width <= 0) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const dx = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
-      const dy = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
-      const sx = targetRect.width / startRect.width;
-      const sy = targetRect.height / startRect.height;
-
-      const anim = logoEl.animate(
-        [
-          { transform: "translate(0, 0) scale(1, 1)", opacity: 1 },
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.98 },
-        ],
-        {
-          duration: 800,
-          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-          fill: "forwards",
-        }
-      );
-
-      anim.onfinish = () => {
-        setIsLanded(true);
-        onLanded();
-      };
-    });
-  }, [logoTargetRef, onIntroEnd, onLanded]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.setAttribute("muted", "");
-      video.setAttribute("playsinline", "");
-      video.setAttribute("webkit-playsinline", "");
-      video.currentTime = 0;
-      const promise = video.play();
-      if (promise !== undefined) {
-        promise
-          .then(() => setVideoVisible(true))
-          .catch(() => {
-            const fallbackTimer = setTimeout(completeIntro, 1800);
-            return () => clearTimeout(fallbackTimer);
-          });
-      }
-    }
-
-    const maxTimer = setTimeout(completeIntro, 4200);
-    return () => clearTimeout(maxTimer);
-  }, [completeIntro, runId]);
-
-  return (
-    <div
-      className={`loader${isDone ? " is-done" : ""}${isLanded ? " is-landed" : ""}`}
-      aria-hidden={isDone}
-    >
-      <video
-        key={`vid-${runId}`}
-        ref={videoRef}
-        className={`loader-bg${videoVisible ? " is-visible" : ""}`}
-        muted
-        playsInline
-        poster="/video/opt/intro-poster.webp"
-        onPlaying={() => setVideoVisible(true)}
-        onEnded={completeIntro}
-        onError={completeIntro}
-      >
-        <source src="/video/opt/intro.mp4" type="video/mp4" />
-      </video>
-
-      <span className="loader-shade" />
-
-      {showProgress && !isDone && (
-        <div className="loader-progress" role="status" aria-label="Loading">
-          <div className="loader-progress-track" aria-hidden="true">
-            <span className="loader-progress-fill" style={{ backgroundColor: BRAND_DATA.accentColor }} />
-          </div>
-          <p className="loader-progress-message">REGAL Group • Initializing Sovereign Authority</p>
-        </div>
-      )}
-
-      {showLogo && (
-        <span ref={logoRef} className="loader-logo flex flex-col items-center text-center">
-          <span className="site-nav-title-text text-3xl sm:text-4xl text-[#f2eee5] tracking-tight">
-            Regal Land Clinic
-          </span>
-          <span className="text-[10px] tracking-[0.24em] uppercase text-[#b49a68] mt-2 font-medium">
-            Single Window for Sovereign Land
-          </span>
-        </span>
-      )}
-
-      {!isDone && (
-        <button
-          type="button"
-          onClick={completeIntro}
-          className="absolute bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 bg-black/60 backdrop-blur-md text-white text-xs font-medium tracking-wider uppercase transition hover:border-[#b49a68] hover:text-[#b49a68]"
-        >
-          Skip Intro →
-        </button>
-      )}
-    </div>
-  );
-}
-
-// Preloader 2: Snappy GSAP-Powered Kinetic Lockup [Land — Advisory -> Approvals -> Planning] -> Brand Reveal
-function CoreDisciplinesPreloader({ logoTargetRef, onIntroEnd, onLanded, runId }) {
-  const containerRef = useRef(null);
-  const landLockupRef = useRef(null);
-  const landRef = useRef(null);
-  const dashRef = useRef(null);
-  const word0Ref = useRef(null);
-  const word1Ref = useRef(null);
-  const word2Ref = useRef(null);
-  const tagRef = useRef(null);
-  const descRef = useRef(null);
-  const lineTrackerRef = useRef(null);
-  const brandRef = useRef(null);
-  const logoRef = useRef(null);
-  const pulseRingRef = useRef(null);
-  const progressFillRef = useRef(null);
-  const finishedRef = useRef(false);
-
-  const [step, setStep] = useState(0);
-  const [isDone, setIsDone] = useState(false);
-  const [isLanded, setIsLanded] = useState(false);
-
-  const completeIntro = useCallback(() => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    onIntroEnd();
-    setIsDone(true);
-
-    requestAnimationFrame(() => {
-      const logoEl = logoRef.current;
-      const targetEl = logoTargetRef.current;
-
-      if (!logoEl || !targetEl) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const startRect = logoEl.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-
-      if (startRect.width <= 0 || targetRect.width <= 0) {
-        setIsLanded(true);
-        onLanded();
-        return;
-      }
-
-      const dx = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
-      const dy = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
-      const sx = targetRect.width / startRect.width;
-      const sy = targetRect.height / startRect.height;
-
-      gsap.to(logoEl, {
-        x: dx,
-        y: dy,
-        scaleX: sx,
-        scaleY: sy,
-        opacity: 0.98,
-        duration: 0.7,
-        ease: "power4.inOut",
-        onComplete: () => {
-          setIsLanded(true);
-          onLanded();
-        },
-      });
-    });
-  }, [logoTargetRef, onIntroEnd, onLanded]);
-
-  useEffect(() => {
-    finishedRef.current = false;
-
-    const ctx = gsap.context(() => {
-      // Snappy Initial Transforms with 3D perspective
-      gsap.set([word0Ref.current, word1Ref.current, word2Ref.current], {
-        opacity: 0,
-        yPercent: 120,
-        rotateX: -35,
-        transformPerspective: 800,
-        display: "none",
-      });
-      gsap.set(brandRef.current, { opacity: 0, scale: 0.86, y: 24 });
-      gsap.set(landRef.current, { opacity: 0, y: 35, scale: 0.94 });
-      gsap.set(dashRef.current, { opacity: 0, scaleX: 0, transformOrigin: "left center" });
-      gsap.set(tagRef.current, { opacity: 0, y: 16 });
-      gsap.set(descRef.current, { opacity: 0, y: 12 });
-      gsap.set(lineTrackerRef.current, { scaleX: 0, opacity: 0, transformOrigin: "left center" });
-      gsap.set(pulseRingRef.current, { scale: 0.6, opacity: 0 });
-      gsap.set(progressFillRef.current, { width: "0%" });
-
-      const tl = gsap.timeline({
-        onComplete: completeIntro,
-      });
-
-      // 0.0s — Punchy Entry of Fixed "Land" & Dash
-      tl.to(landRef.current, {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.42,
-        ease: "power4.out",
-      })
-      .to(dashRef.current, {
-        opacity: 0.7,
-        scaleX: 1,
-        duration: 0.32,
-        ease: "expo.out",
-      }, "-=0.22")
-      .to(tagRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.32,
-        ease: "power3.out",
-      }, "-=0.2")
-
-      // ==========================================
-      // STAGE 1: ADVISORY (Land — Advisory)
-      // ==========================================
-      .call(() => {
-        setStep(0);
-        if (word0Ref.current) word0Ref.current.style.display = "inline-block";
-      })
-      .to(word0Ref.current, {
-        opacity: 1,
-        yPercent: 0,
-        rotateX: 0,
-        duration: 0.44,
-        ease: "power4.out",
-      }, "+=0.02")
-      .to(descRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.28,
-        ease: "power2.out",
-      }, "-=0.28")
-      .to(lineTrackerRef.current, {
-        opacity: 1,
-        scaleX: 1,
-        duration: 0.4,
-        ease: "power3.out",
-      }, "-=0.35")
-      .to(progressFillRef.current, {
-        width: "33%",
-        duration: 0.55,
-        ease: "power2.out",
-      }, "-=0.38")
-
-      // Hold Advisory
-      .to({}, { duration: 0.62 })
-
-      // Snappy Exit 1
-      .to(word0Ref.current, {
-        opacity: 0,
-        yPercent: -120,
-        rotateX: 30,
-        duration: 0.26,
-        ease: "power3.in",
-        onComplete: () => {
-          if (word0Ref.current) word0Ref.current.style.display = "none";
-        },
-      })
-      .to(descRef.current, { opacity: 0, y: -6, duration: 0.18 }, "-=0.2")
-
-      // ==========================================
-      // STAGE 2: APPROVALS (Land — Approvals)
-      // ==========================================
-      .call(() => {
-        setStep(1);
-        if (word1Ref.current) word1Ref.current.style.display = "inline-block";
-      })
-      .to(word1Ref.current, {
-        opacity: 1,
-        yPercent: 0,
-        rotateX: 0,
-        duration: 0.44,
-        ease: "power4.out",
-      })
-      .to(descRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.28,
-        ease: "power2.out",
-      }, "-=0.28")
-      .to(progressFillRef.current, {
-        width: "66%",
-        duration: 0.55,
-        ease: "power2.out",
-      }, "-=0.38")
-
-      // Hold Approvals
-      .to({}, { duration: 0.62 })
-
-      // Snappy Exit 2
-      .to(word1Ref.current, {
-        opacity: 0,
-        yPercent: -120,
-        rotateX: 30,
-        duration: 0.26,
-        ease: "power3.in",
-        onComplete: () => {
-          if (word1Ref.current) word1Ref.current.style.display = "none";
-        },
-      })
-      .to(descRef.current, { opacity: 0, y: -6, duration: 0.18 }, "-=0.2")
-
-      // ==========================================
-      // STAGE 3: PLANNING (Land — Planning)
-      // ==========================================
-      .call(() => {
-        setStep(2);
-        if (word2Ref.current) word2Ref.current.style.display = "inline-block";
-      })
-      .to(word2Ref.current, {
-        opacity: 1,
-        yPercent: 0,
-        rotateX: 0,
-        duration: 0.44,
-        ease: "power4.out",
-      })
-      .to(descRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.28,
-        ease: "power2.out",
-      }, "-=0.28")
-      .to(progressFillRef.current, {
-        width: "95%",
-        duration: 0.55,
-        ease: "power2.out",
-      }, "-=0.38")
-
-      // Hold Planning
-      .to({}, { duration: 0.65 })
-
-      // ==========================================
-      // CLIMAX: DISSOLVE LOCKUP & REVEAL "REGAL LAND CLINIC"
-      // ==========================================
-      .to([landLockupRef.current, tagRef.current, descRef.current, lineTrackerRef.current], {
-        opacity: 0,
-        y: -22,
-        scale: 0.95,
-        duration: 0.32,
-        ease: "power3.inOut",
-        onComplete: () => {
-          if (landLockupRef.current) landLockupRef.current.style.display = "none";
-        },
-      })
-      .call(() => {
-        setStep(3);
-      })
-      .to(progressFillRef.current, {
-        width: "100%",
-        backgroundColor: "#b49a68",
-        duration: 0.35,
-        ease: "power3.out",
-      }, "-=0.15")
-      .to(brandRef.current, {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: 0.5,
-        ease: "back.out(2.2)",
-      }, "-=0.1")
-      .fromTo(pulseRingRef.current, {
-        scale: 0.7,
-        opacity: 0.9,
-      }, {
-        scale: 2.4,
-        opacity: 0,
-        duration: 0.75,
-        ease: "power3.out",
-      }, "-=0.38")
-
-      // Hold brand reveal with high authority before FLIP
-      .to({}, { duration: 0.75 });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [completeIntro, runId]);
-
-  const DISCIPLINES = [
-    {
-      num: "01",
-      pillar: "Forensic Title",
-      action: "Advisory",
-      desc: "30-Year Archival Title Verification & Litigation Immunity",
-    },
-    {
-      num: "02",
-      pillar: "Regulatory Clearances",
-      action: "Approvals",
-      desc: "CLU, Environmental NOCs & Fast-Track Sanctions",
-    },
-    {
-      num: "03",
-      pillar: "Master-Planning",
-      action: "Planning",
-      desc: "Master-Planning, Zoning & FAR Yield Optimization",
-    },
-  ];
-
-  return (
-    <div
-      ref={containerRef}
-      className={`loader loader-clean${isDone ? " is-done" : ""}${isLanded ? " is-landed" : ""}`}
-    >
-      <div className="absolute inset-0 bg-[#081310] flex flex-col justify-between items-center p-6 sm:p-14 z-0 overflow-hidden font-sans">
-        {/* Subtle Ambient Radial Glow */}
-        <div
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[450px] rounded-full blur-[140px] opacity-15"
-          style={{
-            background: "radial-gradient(circle, #b49a68 0%, #172c26 60%, transparent 80%)",
-          }}
-        />
-
-        {/* Top Header Telemetry HUD */}
-        <div className="w-full max-w-2xl flex items-center justify-between text-xs text-[#b49a68] border-b border-white/10 pb-4 z-10 font-mono">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#b49a68] animate-ping" />
-            <span className="tracking-widest uppercase font-bold text-white/80">REGAL GROUP // CORE MANDATE</span>
-          </div>
-          <div className="text-[11px] text-white/50 tracking-wider uppercase">
-            {step < 3 ? `DISCIPLINE 0${step + 1} OF 03` : "AUTHORITY ESTABLISHED"}
-          </div>
-        </div>
-
-        {/* Center Stage: Fixed "Land" + Rotating Right Word -> Brand Reveal */}
-        <div className="relative my-auto flex flex-col items-center justify-center text-center max-w-4xl z-10 py-10 w-full min-h-[280px]">
-          {/* Main Kinetic Typography Lockup */}
-          <div ref={landLockupRef} className="flex flex-col items-center space-y-4 w-full">
-            {/* Category Pill Tag */}
-            <span
-              ref={tagRef}
-              className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.28em] uppercase text-[#b49a68] px-3.5 py-1 rounded-full border border-[#b49a68]/30 bg-[#172c26]/60 shadow-lg"
-            >
-              Pillar {DISCIPLINES[step < 3 ? step : 0].num} • {DISCIPLINES[step < 3 ? step : 0].pillar}
-            </span>
-
-            {/* The Fixed "Land" + Rotating Word Container */}
-            <div className="flex items-center justify-center gap-2.5 sm:gap-4 md:gap-6 w-full flex-nowrap">
-              <span
-                ref={landRef}
-                className="font-serif text-4xl sm:text-7xl md:text-8xl text-white tracking-tight font-medium select-none leading-none flex-shrink-0"
-              >
-                Land
-              </span>
-              <span
-                ref={dashRef}
-                className="font-serif text-3xl sm:text-6xl md:text-7xl text-[#b49a68]/70 font-light select-none leading-none flex-shrink-0"
-              >
-                —
-              </span>
-              <div className="relative h-[42px] sm:h-[80px] md:h-[105px] overflow-hidden w-[170px] sm:w-[300px] md:w-[380px] text-left flex-shrink-0">
-                <span
-                  ref={word0Ref}
-                  className="absolute inset-0 font-serif text-4xl sm:text-7xl md:text-8xl text-[#e1c58e] tracking-tight font-normal leading-none whitespace-nowrap inline-block"
-                >
-                  Advisory
-                </span>
-                <span
-                  ref={word1Ref}
-                  className="absolute inset-0 font-serif text-4xl sm:text-7xl md:text-8xl text-[#e1c58e] tracking-tight font-normal leading-none whitespace-nowrap inline-block"
-                >
-                  Approvals
-                </span>
-                <span
-                  ref={word2Ref}
-                  className="absolute inset-0 font-serif text-4xl sm:text-7xl md:text-8xl text-[#e1c58e] tracking-tight font-normal leading-none whitespace-nowrap inline-block"
-                >
-                  Planning
-                </span>
-              </div>
-            </div>
-
-            {/* Gilded Underline Laser Tracker */}
-            <div
-              ref={lineTrackerRef}
-              className="w-48 sm:w-72 h-[2px] bg-gradient-to-r from-transparent via-[#b49a68] to-transparent shadow-[0_0_12px_#b49a68]"
-            />
-
-            {/* Single-Line Locked Action Description */}
-            <div className="h-6 sm:h-7 w-full flex items-center justify-center overflow-hidden px-4">
-              <p
-                ref={descRef}
-                className="text-xs sm:text-sm text-[#f2eee5]/80 tracking-wide whitespace-nowrap truncate max-w-full leading-none"
-              >
-                {DISCIPLINES[step < 3 ? step : 0].desc}
-              </p>
-            </div>
-          </div>
-
-          {/* Climax Brand Reveal: "Regal Land Clinic" (FLIP Target) */}
-          <div
-            ref={brandRef}
-            className="absolute flex flex-col items-center text-center pointer-events-none"
-          >
-            {/* Monogram Crest with Expanding Shockwave Ring */}
-            <div className="relative flex items-center justify-center mb-3">
-              <div
-                ref={pulseRingRef}
-                className="absolute w-20 h-20 rounded-full border border-[#e1c58e]"
-              />
-              <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1c3830] to-[#0f211c] border border-[#b49a68] shadow-[0_12px_40px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(225,197,142,0.4)] flex items-center justify-center font-serif text-3xl font-black text-[#e1c58e]">
-                R
-              </div>
-            </div>
-
-            <div ref={logoRef} className="flex flex-col items-center">
-              <span className="site-nav-title-text text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">
-                Regal Land Clinic
-              </span>
-              <span className="text-[11px] tracking-[0.24em] uppercase text-[#b49a68] mt-2 font-medium">
-                Land Advisory • Approvals • Planning
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Step Dots & GSAP Progress Bar */}
-        <div className="w-full max-w-xs flex flex-col items-center gap-3 z-10 font-mono text-[10px]">
-          {/* Snappy GSAP Progress Bar */}
-          <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
-            <div
-              ref={progressFillRef}
-              className="h-full bg-gradient-to-r from-[#b49a68] to-[#e1c58e] shadow-[0_0_8px_rgba(225,197,142,0.5)]"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            {[0, 1, 2, 3].map((s) => (
-              <span
-                key={s}
-                className={`transition-all duration-300 rounded-full ${
-                  step === s
-                    ? "w-8 h-1.5 bg-[#b49a68]"
-                    : step > s
-                    ? "w-3 h-1.5 bg-[#e1c58e]/60"
-                    : "w-3 h-1.5 bg-white/15"
-                }`}
-              />
-            ))}
-          </div>
-          <span className="text-white/40 uppercase tracking-widest">
-            {step < 3 ? "Direct Single-Window Capabilities" : "Single Window for Sovereign Land"}
-          </span>
-        </div>
-      </div>
-
-      {!isDone && (
-        <button
-          type="button"
-          onClick={completeIntro}
-          className="absolute bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 bg-black/60 backdrop-blur-md text-white text-xs font-medium tracking-wider uppercase transition hover:border-[#b49a68] hover:text-[#b49a68]"
-        >
-          Skip Intro →
-        </button>
-      )}
-    </div>
-  );
-}
-
-// Master Preloader Router Component
-// Master Preloader Router Component (Mode 1: Sovereign Crest Video, Mode 2: Core Disciplines Typography)
-function MasterPreloader({ logoTargetRef, onIntroEnd, onLanded, mode = 1, runId = 0 }) {
-  if (mode === 2) {
-    return (
-      <CoreDisciplinesPreloader
-        key={`disciplines-${runId}`}
-        logoTargetRef={logoTargetRef}
-        onIntroEnd={onIntroEnd}
-        onLanded={onLanded}
-        runId={runId}
-      />
-    );
-  }
-
-  return (
-    <SovereignVideoPreloader
-      key={`video-${runId}`}
-      logoTargetRef={logoTargetRef}
-      onIntroEnd={onIntroEnd}
-      onLanded={onLanded}
-      runId={runId}
-    />
-  );
-}
-
 // Sculpted Editorial Hero Section with Clinical HUD Capsule
 function HeroSection({ ready, onChat }) {
   const [activeDisciplineIndex, setActiveDisciplineIndex] = useState(0);
@@ -1113,8 +458,7 @@ export default function IdeaOnePage() {
   const [activeTier, setActiveTier] = useState(SIMULATOR_TIERS[0]);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
-  // Floating Docks Hover-Spread States (Number bubbles on idle -> spread on hover)
-  const [leftDockHovered, setLeftDockHovered] = useState(false);
+  // Floating Dock Hover-Spread State (Right navigation dock)
   const [rightDockHovered, setRightDockHovered] = useState(false);
 
   const switchToVideo = useCallback((index) => {
@@ -1140,25 +484,28 @@ export default function IdeaOnePage() {
     setLogoVisible(true);
   }, []);
 
-  // Bottom-Left Preloader Replay Handler for Modes 1, 2, 3
+  // Bottom-Left Preloader Replay Handler for Modes 1..4
   const handleReplayPreloader = (mode) => {
     setPreloaderMode(mode);
     setPageReady(false);
     setLogoVisible(false);
     setActiveVideo(1);
     setPreloaderRunId((prev) => prev + 1);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("preloader", mode.toString());
+      window.history.replaceState(null, "", `/idea-1?${params.toString()}`);
+    }
   };
 
-  // Read initial query parameter (?preloader=1|2) if present
+  // Read initial query parameter (?preloader=1..4) if present
   useEffect(() => {
     if (typeof window === "undefined") return;
     const rafId = requestAnimationFrame(() => {
       const params = new URLSearchParams(window.location.search);
       const p = parseInt(params.get("preloader") || "", 10);
-      if (p === 1) {
-        setPreloaderMode(1);
-      } else if (p === 2 || p === 3 || p === 4) {
-        setPreloaderMode(2);
+      if (p >= 1 && p <= 4) {
+        setPreloaderMode(p);
       }
     });
     return () => cancelAnimationFrame(rafId);
@@ -1511,126 +858,46 @@ export default function IdeaOnePage() {
       </main>
 
       {/* =========================================================================
-          FLOATING WIDGET 1 (BOTTOM-LEFT): STACKED PRELOADER RELOADERS (1, 2)
-          Idle state: ONLY the circular number bubbles (1, 2) are visible!
-          Hover state: Spreads out smoothly to reveal full titles, details, and scene controller!
+          FLOATING WIDGET 1 (BOTTOM-LEFT): UNIFIED 4-PRELOADER DOCK
           ========================================================================= */}
-      <div
-        className="fixed bottom-6 left-6 z-40"
-        onMouseEnter={() => setLeftDockHovered(true)}
-      >
-        {!leftDockHovered ? (
-          /* IDLE COMPACT STATE: ONLY CIRCULAR NUMBER BUBBLES */
-          <div className="flex flex-col gap-2 p-1.5 rounded-full bg-[#0a1512]/90 backdrop-blur-xl border border-white/15 shadow-2xl transition-all duration-300">
-            {[1, 2].map((m) => {
-              const isActive = preloaderMode === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => handleReplayPreloader(m)}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-mono text-xs font-bold transition-all ${
-                    isActive
-                      ? "bg-[#b49a68] text-[#172c26] shadow-[0_0_14px_rgba(180,154,104,0.6)]"
-                      : "bg-black/50 text-[#e1c58e] hover:bg-white/20 hover:text-white"
-                  }`}
-                  aria-label={`Play Preloader ${m}`}
-                  title={PRELOADER_MODES[m].name}
-                >
-                  {m}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          /* EXPANDED HOVER STATE: SPREADS OUT WITH FULL TITLES & CONTROLS */
-          <div
-            onMouseLeave={() => setLeftDockHovered(false)}
-            className="flex flex-col gap-3 p-4 rounded-3xl bg-[#0d1b17]/95 backdrop-blur-2xl border border-[#b49a68]/40 shadow-[0_24px_60px_rgba(0,0,0,0.85)] min-w-[280px] max-w-xs transition-all duration-300 animate-in fade-in zoom-in-95"
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+      <PreloaderDock
+        preloaderMode={preloaderMode}
+        onSelectPreloader={handleReplayPreloader}
+        dockId="idea1"
+        extraSection={
+          pageReady ? (
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] uppercase font-bold tracking-widest text-[#e1c58e]">
-                Replay Preloader:
+                Aerial Scene
               </span>
-              <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-black/40 text-white/50">
-                Mode {preloaderMode}/2
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              {[1, 2].map((m) => {
-                const cfg = PRELOADER_MODES[m];
-                const isActive = preloaderMode === m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => handleReplayPreloader(m)}
-                    className={`flex items-center gap-3 p-2.5 rounded-2xl text-xs transition-all text-left ${
-                      isActive
-                        ? "bg-[#b49a68] text-[#172c26] font-bold shadow-md"
-                        : "text-white/80 hover:text-white hover:bg-white/10"
-                    }`}
-                  >
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold flex-shrink-0 ${
-                        isActive
-                          ? "bg-[#172c26] text-[#e1c58e]"
-                          : "bg-black/50 text-[#e1c58e]"
-                      }`}
-                    >
-                      {m}
-                    </span>
-                    <div className="flex flex-col min-w-0">
-                      <span className="truncate font-semibold">{cfg.name}</span>
-                      <span
-                        className={`text-[10px] truncate ${
-                          isActive ? "text-[#172c26]/80 font-normal" : "text-[#e1c58e]/80"
-                        }`}
-                      >
-                        {cfg.subtitle}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Aerial Video Scene Controller */}
-            {pageReady && (
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                <span className="text-[9px] uppercase font-bold tracking-widest text-[#e1c58e]">
-                  Aerial Scene:
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => switchToVideo(1)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-all ${
-                      activeVideo === 1
-                        ? "bg-[#b49a68] text-[#172c26] font-bold shadow"
-                        : "text-white/70 hover:text-white hover:bg-white/10"
-                    }`}
-                  >
-                    Scene 01
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchToVideo(2)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-all ${
-                      activeVideo === 2
-                        ? "bg-[#b49a68] text-[#172c26] font-bold shadow"
-                        : "text-white/70 hover:text-white hover:bg-white/10"
-                    }`}
-                  >
-                    Scene 02
-                  </button>
-                </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => switchToVideo(1)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-all ${
+                    activeVideo === 1
+                      ? "bg-[#b49a68] text-[#172c26] font-bold shadow"
+                      : "text-white/70 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  Scene 01
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchToVideo(2)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-all ${
+                    activeVideo === 2
+                      ? "bg-[#b49a68] text-[#172c26] font-bold shadow"
+                      : "text-white/70 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  Scene 02
+                </button>
               </div>
-            )}
-          </div>
-        )}
-      </div>
+            </div>
+          ) : null
+        }
+      />
 
       {/* =========================================================================
           FLOATING WIDGET 2 (BOTTOM-RIGHT): NAVIGATION DOCK (IDEAS & UI)

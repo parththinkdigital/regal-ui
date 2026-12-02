@@ -556,16 +556,16 @@ export default function HomeGateway() {
         onMouseLeave={closeLeftDock}
       >
         <div
-          className={`flex flex-col items-start border backdrop-blur-2xl transition-all duration-300 ${
+          className={`flex border backdrop-blur-2xl transition-all duration-300 ${
             leftDockExpanded
-              ? "p-3 rounded-[22px] bg-[#0C1B16]/95 border-[#B49A68]/50 shadow-2xl gap-1.5"
-              : "p-1.5 rounded-[28px] bg-[#0A1713]/92 border-[#B49A68]/35 shadow-lg gap-1.5"
+              ? "flex-col items-start p-3 rounded-[22px] bg-[#0C1B16]/95 border-[#B49A68]/50 shadow-2xl gap-1.5"
+              : "flex-row items-center p-1.5 rounded-full bg-[#0A1713]/95 border-[#B49A68]/45 shadow-lg gap-1"
           }`}
         >
           {leftDockExpanded && (
             <div className="w-full px-1 pb-2 mb-1 border-b border-white/15">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E1C58E] whitespace-nowrap">
-                Launch Preloader
+                Launch Preloader (4 Modes)
               </span>
             </div>
           )}
@@ -577,8 +577,8 @@ export default function HomeGateway() {
               onFocus={openLeftDock}
               aria-label={`Launch Preloader ${m.id}: ${m.name}`}
               title={`${m.code} · ${m.name}`}
-              className={`group flex items-center min-h-[44px] min-w-[44px] p-1 rounded-xl hover:bg-white/[0.08] transition-all ${
-                leftDockExpanded ? "w-full pr-2.5" : "justify-center"
+              className={`group flex items-center min-h-[40px] min-w-[40px] p-0.5 rounded-xl hover:bg-white/[0.08] transition-all ${
+                leftDockExpanded ? "w-full p-1 pr-2.5" : "justify-center rounded-full"
               }`}
             >
               <span className="w-9 h-9 rounded-full flex items-center justify-center font-mono text-xs font-bold flex-shrink-0 bg-[#12241E] text-[#E1C58E] border border-white/10 group-hover:bg-[#B49A68] group-hover:text-[#172C26] transition-colors">

@@ -1926,6 +1926,14 @@ export default function Idea2Page() {
               4
             </Link>
             <Link
+              href="/idea-5"
+              className="w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#12241E] text-[#E1C58E] hover:bg-white/20 hover:text-white transition"
+              aria-label="Idea 5 Dossier"
+              title="Idea 5 Dossier"
+            >
+              5
+            </Link>
+            <Link
               href="/ui"
               className="w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#12241E] text-[#E1C58E] hover:bg-white/20 hover:text-white transition"
               aria-label="Brand UI Manual"
@@ -1992,6 +2000,13 @@ export default function Idea2Page() {
                 className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#F2EEE5] hover:bg-white/10 transition"
               >
                 <span>Idea 4 (Broadsheet)</span>
+                <span className="text-[11px] text-[#E1C58E] font-mono uppercase">Live</span>
+              </Link>
+              <Link
+                href="/idea-5"
+                className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#F2EEE5] hover:bg-white/10 transition"
+              >
+                <span>Idea 5 (Dossier)</span>
                 <span className="text-[11px] text-[#E1C58E] font-mono uppercase">New</span>
               </Link>
               <Link

@@ -944,6 +944,14 @@ export default function IdeaOnePage() {
               4
             </Link>
             <Link
+              href="/idea-5"
+              className="w-10 h-10 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-black/50 text-[#e1c58e] hover:bg-white/20 hover:text-white transition-all"
+              aria-label="Idea 5 (Dossier)"
+              title="Idea 5 (Dossier)"
+            >
+              5
+            </Link>
+            <Link
               href="/ui"
               className="w-10 h-10 rounded-full flex items-center justify-center font-mono text-[11px] font-bold bg-black/50 text-[#e1c58e] hover:bg-white/20 hover:text-white transition-all"
               aria-label="Brand UI Manual"
@@ -995,6 +1003,13 @@ export default function IdeaOnePage() {
                 className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-white/80 hover:text-white hover:bg-white/10 transition"
               >
                 <span>Idea 4 (Broadsheet)</span>
+                <span className="text-[10px] text-[#e1c58e] font-mono uppercase bg-white/5 px-1.5 py-0.5 rounded">LIVE</span>
+              </Link>
+              <Link
+                href="/idea-5"
+                className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-white/80 hover:text-white hover:bg-white/10 transition"
+              >
+                <span>Idea 5 (Dossier)</span>
                 <span className="text-[10px] text-[#e1c58e] font-mono uppercase bg-white/5 px-1.5 py-0.5 rounded">NEW</span>
               </Link>
               <Link

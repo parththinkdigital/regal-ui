@@ -288,7 +288,8 @@ const RIGHT_DOCK_ROUTES = [
   { id: "idea-1", href: "/idea-1", badge: "1", label: "Idea 1 (Portal)", status: "Live" },
   { id: "idea-2", href: "/idea-2", badge: "2", label: "Idea 2 (Clinic)", status: "Live" },
   { id: "idea-3", href: "/idea-3", badge: "3", label: "Idea 3 (Editorial)", status: "Active", current: true },
-  { id: "idea-4", href: "/idea-4", badge: "4", label: "Idea 4 (Broadsheet)", status: "New" },
+  { id: "idea-4", href: "/idea-4", badge: "4", label: "Idea 4 (Broadsheet)", status: "Live" },
+  { id: "idea-5", href: "/idea-5", badge: "5", label: "Idea 5 (Dossier)", status: "New" },
   { id: "ui", href: "/ui", badge: "UI", label: "Brand UI Manual", status: "Spec" },
   { id: "home", href: "/", badge: "home", label: "Home Gateway", status: "Hub" },
 ];

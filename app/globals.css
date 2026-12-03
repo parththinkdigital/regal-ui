@@ -33,6 +33,28 @@ body {
   outline-offset: 3px;
 }
 
+/* R-39: cursor: pointer for enabled interactive elements */
+a[href]:not(.no-pointer),
+button:not(.no-pointer),
+[role="button"]:not(.no-pointer),
+summary:not(.no-pointer) {
+  cursor: pointer;
+}
+
+/* Disabled controls show not-allowed */
+button.no-pointer[disabled],
+a.no-pointer[disabled] {
+  cursor: not-allowed;
+}
+
+/* R-39: inputs have text cursor, not pointer */
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="password"] {
+  cursor: text;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

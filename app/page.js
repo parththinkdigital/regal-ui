@@ -60,7 +60,20 @@ const WEBSITE_IDEAS = [
     summary:
       "Flagship dark forest editorial experience combining an interactive 4-tier hero cockpit, live SVG discipline diagrams, smooth accordion slices, and all 4 custom preloaders.",
     highlights: ["Interactive Hero UI", "Live Service SVGs", "4 Preloader Modes"],
+    featured: false,
+  },
+  {
+    id: 5,
+    href: "/idea-5",
+    badge: "Idea 05",
+    tag: "ARCHITECTURAL DOSSIER",
+    title: "Minimalist Land Workspace",
+    subtitle: "Warm Bone Canvas, Instrument Serif & Live Audit Bento",
+    summary:
+      "Modern utilitarian document workspace built on warm #F7F6F3 stone with Instrument Serif headlines, interactive pre-escrow checklist bento, statutory NOC selector, and hairline accordions.",
+    highlights: ["Instrument Serif + Geist", "Interactive Audit Sheet", "SVG Plot Unification"],
     featured: true,
+    fullWidth: true,
   },
 ];
 
@@ -178,7 +191,8 @@ const RIGHT_DOCK_ROUTES = [
   { id: "1", href: "/idea-1", badge: "1", label: "Idea 1 (Portal)", status: "LIVE" },
   { id: "2", href: "/idea-2", badge: "2", label: "Idea 2 (Clinic)", status: "LIVE" },
   { id: "3", href: "/idea-3", badge: "3", label: "Idea 3 (Editorial)", status: "LIVE" },
-  { id: "4", href: "/idea-4", badge: "4", label: "Idea 4 (Awwwards)", status: "LATEST" },
+  { id: "4", href: "/idea-4", badge: "4", label: "Idea 4 (Awwwards)", status: "LIVE" },
+  { id: "5", href: "/idea-5", badge: "5", label: "Idea 5 (Hallmark)", status: "NEW" },
   { id: "ui", href: "/ui", badge: "UI", label: "Brand UI Manual", status: "SPEC" },
 ];
 
@@ -264,7 +278,7 @@ export default function HomeGateway() {
 
           <nav aria-label="Home sections" className="hidden sm:flex items-center gap-6 text-xs text-[#C7D0C7]">
             <a href="#ideas" className="hover:text-[#E1C58E] transition-colors">
-              All 4 Ideas
+              All 5 Ideas
             </a>
             <a href="#colors" className="hover:text-[#E1C58E] transition-colors">
               Website Colors
@@ -294,11 +308,11 @@ export default function HomeGateway() {
             Sovereign Land Experience Suite
           </h1>
           <p className="text-sm sm:text-base text-[#C7D0C7] leading-relaxed">
-            Direct gateway to all four architectural website concepts, the calibrated brand color system chosen for Regal Land Clinic, and all four launch preloaders.
+            Direct gateway to all five architectural website concepts, the calibrated brand color system chosen for Regal Land Clinic, and all four launch preloaders.
           </p>
         </section>
 
-        {/* SECTION 1: ALL 4 WEBSITE IDEAS */}
+        {/* SECTION 1: ALL 5 WEBSITE IDEAS */}
         <section id="ideas" className="space-y-6 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
             <div className="space-y-1">
@@ -307,7 +321,7 @@ export default function HomeGateway() {
                 <span>01 · Website Directions</span>
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl text-[#F5F1E8]">
-                All 4 Website Ideas
+                All 5 Website Ideas
               </h2>
             </div>
             <span className="text-xs font-mono text-[#C7D0C7]">
@@ -321,6 +335,8 @@ export default function HomeGateway() {
                 key={idea.id}
                 href={idea.href}
                 className={`group p-6 sm:p-7 rounded-3xl border transition-all duration-300 flex flex-col justify-between gap-6 ${
+                  idea.fullWidth ? "md:col-span-2" : ""
+                } ${
                   idea.featured
                     ? "border-[#B49A68] bg-gradient-to-br from-[#172C26] via-[#11221D] to-[#0A1411] shadow-[0_18px_50px_rgba(0,0,0,0.5)] hover:border-[#E1C58E]"
                     : "border-white/12 bg-[#0D1B17]/85 hover:border-[#B49A68]/65 hover:bg-[#12241F]"
